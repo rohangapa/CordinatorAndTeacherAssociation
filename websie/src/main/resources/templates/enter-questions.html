@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Enter Questions</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: linear-gradient(to right, #f0f2f5, #e0f7fa);
+        }
+        .form-container {
+            margin-top: 5%;
+            padding: 30px;
+            border-radius: 15px;
+            background-color: white;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+        }
+        h2 {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="form-container col-md-8 mx-auto">
+        <h2 class="text-center mb-4">Enter Questions with Marks</h2>
+
+        <!-- Paper Title Input -->
+        <div class="mb-4">
+            <label for="paperTitle" class="form-label">Paper Title</label>
+            <input type="text" class="form-control" id="paperTitle" name="paperTitle"
+                   placeholder="Enter paper title (e.g., Mid Term Exam - CS101)" required>
+        </div>
+
+        <!-- Manual Question Entry -->
+        <form id="manualQuestionForm" th:action="@{/addQuestion}" method="post">
+            <input type="hidden" name="paperTitle" id="manualPaperTitle">
+            <div class="mb-3">
+                <label for="questionText" class="form-label">Question</label>
+                <textarea class="form-control" id="questionText" name="questionText" rows="3" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="questionMark" class="form-label">Marks</label>
+                <select class="form-select" id="questionMark" name="questionMark" required>
+                    <option value="">Select</option>
+                    <option value="1">1 Mark</option>
+                    <option value="2">2 Marks</option>
+                    <option value="5">5 Marks</option>
+                    <option value="10">10 Marks</option>
+                </select>
+            </div>
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary">Add Question</button>
+            </div>
+        </form>
+
+        <hr class="my-4">
+
+        <!-- File Upload Section -->
+        <h4 class="mb-3">Or Upload Questions from File</h4>
+        <form id="fileUploadForm" th:action="@{/uploadQuestions}" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="paperTitle" id="filePaperTitle">
+            <div class="mb-3">
+                <label for="questionFile" class="form-label">Choose File (TXT format - each line: Question | Marks)</label>
+                <input type="file" class="form-control" id="questionFile" name="file" accept=".txt" required>
+                <small class="text-muted">Example: What is Java? | 5</small>
+            </div>
+            <div class="text-center">
+                <button type="submit" class="btn btn-success">Upload Questions</button>
+            </div>
+        </form>
+
+        <hr class="my-4">
+
+        <!-- Navigation Buttons -->
+        <div class="text-center">
+            <a href="/generateForm" class="btn btn-primary">Generate Paper</a>
+            <a href="/teacher/dashboard" class="btn btn-info ms-2">Go to Dashboard</a>
+        </div>
+
+        <!-- Display Added Questions -->
+        <div class="mt-4">
+            <h5>Already Added Questions:</h5>
+            <ul class="list-group" th:if="${questions != null}">
+                <li class="list-group-item" th:each="q : ${questions}">
+                    <strong th:text="${q.mark + ' Mark'}"></strong> - <span th:text="${q.text}"></span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set paper title before form submission
+    document.getElementById('manualQuestionForm').addEventListener('submit', function() {
+        document.getElementById('manualPaperTitle').value = document.getElementById('paperTitle').value;
+    });
+
+    document.getElementById('fileUploadForm').addEventListener('submit', function() {
+        document.getElementById('filePaperTitle').value = document.getElementById('paperTitle').value;
+    });
+</script>
+</body>
+</html>

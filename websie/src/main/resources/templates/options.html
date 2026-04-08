@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Select Role - Options</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <!-- SweetAlert2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+    <style>
+        body {
+          margin: 0;
+          font-family: 'Poppins', sans-serif;
+          background: url('https://images.unsplash.com/photo-1607746882042-944635dfe10e?auto=format&fit=crop&w=1740&q=80') no-repeat center center fixed;
+          background-size: cover;
+          height: 100vh;
+        }
+
+        .overlay {
+          background: rgba(0, 0, 0, 0.7);
+          height: 100%;
+          width: 100%;
+          position: absolute;
+          top: 0;
+          left: 0;
+        }
+
+        .content-container {
+          position: relative;
+          z-index: 10;
+        }
+
+        .card-option {
+          border-radius: 20px;
+          overflow: hidden;
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
+          cursor: pointer;
+        }
+
+        .card-option:hover {
+          transform: scale(1.03);
+          box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+        }
+
+        .card-option .card-body {
+          background: rgba(255, 255, 255, 0.95);
+          border-radius: 0 0 20px 20px;
+        }
+
+        .icon-bg {
+          font-size: 80px;
+          color: #fff;
+          padding: 30px;
+          background: linear-gradient(135deg, #6a11cb, #2575fc);
+        }
+
+        h1.title {
+          color: white;
+          font-weight: bold;
+        }
+
+        .welcome-message {
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* Modal Styles */
+        .hod-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .hod-modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .hod-modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .hod-modal-header img {
+            width: 80px;
+            margin-bottom: 10px;
+        }
+
+        .hod-modal-header h3 {
+            color: #333;
+            font-weight: 700;
+        }
+
+        .hod-modal-body {
+            margin-bottom: 20px;
+        }
+
+        .hod-modal-body input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .hod-modal-body input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .hod-modal-footer {
+            display: flex;
+            gap: 10px;
+        }
+
+        .hod-modal-footer button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-login:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel {
+            background-color: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-cancel:hover {
+            background-color: #e0e0e0;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div class="overlay"></div>
+
+<div class="container content-container d-flex flex-column align-items-center justify-content-center text-center h-100">
+    <div class="welcome-message" th:if="${userName}">
+        <h1>Welcome, <span th:text="${userName}">User</span>!</h1>
+        <p>Role: <span th:text="${userRole}" class="text-capitalize"></span></p>
+    </div>
+
+    <h1 class="title mb-5">Choose Your Role</h1>
+
+    <div class="row justify-content-center w-100">
+        <!-- Teacher Option - Direct link -->
+        <div class="col-md-4 mb-4">
+            <a th:href="@{/enterQuestions}" class="text-decoration-none">
+                <div class="card card-option shadow">
+                    <div class="icon-bg text-center">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <div class="card-body">
+                        <h4 class="card-title text-dark">Teacher</h4>
+                        <p class="card-text text-muted">Access tools to upload questions, manage papers, and generate exams.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- HOD/Principal Option - Opens modal -->
+        <div class="col-md-4 mb-4">
+            <div class="card card-option shadow" onclick="openHODModal()" style="cursor: pointer;">
+                <div class="icon-bg text-center bg-success">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="card-body">
+                    <h4 class="card-title text-dark">HOD / Principal</h4>
+                    <p class="card-text text-muted">Review teacher activity, approve papers, and manage academic workflow.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4" th:if="${userName}">
+        <a href="/logout" class="btn btn-danger">Logout</a>
+    </div>
+</div>
+
+<!-- HOD Password Modal -->
+<div id="hodModal" class="hod-modal">
+    <div class="hod-modal-content">
+        <div class="hod-modal-header">
+            <img src="https://cdn-icons-png.flaticon.com/512/1055/1055687.png" alt="HOD Icon">
+            <h3>HOD Access</h3>
+        </div>
+        <div class="hod-modal-body">
+            <input type="password" id="hodPassword" placeholder="Enter HOD Password" onkeypress="handleKeyPress(event)">
+            <div id="modalError" class="error-message">Incorrect Password. Please try again.</div>
+        </div>
+        <div class="hod-modal-footer">
+            <button class="btn-cancel" onclick="closeHODModal()">Cancel</button>
+            <button class="btn-login" onclick="verifyHODPassword()" id="loginBtn">Login</button>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    // Open HOD modal
+    function openHODModal() {
+        document.getElementById('hodModal').style.display = 'block';
+        document.getElementById('hodPassword').value = '';
+        document.getElementById('modalError').style.display = 'none';
+        document.getElementById('hodPassword').focus();
+    }
+
+    // Close HOD modal
+    function closeHODModal() {
+        document.getElementById('hodModal').style.display = 'none';
+    }
+
+    // Handle Enter key press
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            verifyHODPassword();
+        }
+    }
+
+    // Verify HOD password
+    function verifyHODPassword() {
+        const password = document.getElementById('hodPassword').value;
+        const errorDiv = document.getElementById('modalError');
+        const loginBtn = document.getElementById('loginBtn');
+
+        if (!password) {
+            errorDiv.textContent = 'Please enter password';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        // Hardcoded HOD password check (as per your requirement)
+        if (password === 'HOD@123') {
+            // Show loading state
+            loginBtn.innerHTML = '<span class="loading-spinner"></span> Logging in...';
+            loginBtn.disabled = true;
+            errorDiv.style.display = 'none';
+
+            // Direct redirect to HOD dashboard
+            setTimeout(() => {
+                window.location.href = '/hod/dashboard';
+            }, 500);
+        } else {
+            // Wrong password - show error
+            errorDiv.textContent = 'Incorrect Password. Please try again.';
+            errorDiv.style.display = 'block';
+            document.getElementById('hodPassword').value = '';
+            document.getElementById('hodPassword').focus();
+
+            // Shake animation for error
+            const modalContent = document.querySelector('.hod-modal-content');
+            modalContent.style.animation = 'none';
+            setTimeout(() => {
+                modalContent.style.animation = 'shake 0.5s ease';
+            }, 10);
+        }
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('hodModal');
+        if (event.target === modal) {
+            closeHODModal();
+        }
+    }
+
+    // Add shake animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+</body>
+</html>

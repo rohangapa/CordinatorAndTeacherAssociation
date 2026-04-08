@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Teacher Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    body {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        font-family: 'Poppins', sans-serif;
+        min-height: 100vh;
+        padding: 20px;
+    }
+    .dashboard-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        margin-bottom: 20px;
+    }
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    .status-pending {
+        background-color: #ffc107;
+        color: #000;
+    }
+    .status-approved {
+        background-color: #28a745;
+        color: #fff;
+    }
+    .status-rejected {
+        background-color: #dc3545;
+        color: #fff;
+    }
+    .nav-tabs .nav-link {
+        color: #495057;
+        font-weight: 600;
+    }
+    .nav-tabs .nav-link.active {
+        color: #667eea;
+        font-weight: 700;
+    }
+    .table th {
+        background-color: #f8f9fa;
+    }
+    .welcome-section {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 rounded-3">
+  <div class="container">
+    <a class="navbar-brand" href="#">
+      <i class="bi bi-mortarboard-fill me-2"></i>Teacher Dashboard
+    </a>
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" href="/enterQuestions">
+        <i class="bi bi-plus-circle me-1"></i>Add Questions
+      </a>
+      <a class="nav-link" href="/options">
+        <i class="bi bi-house me-1"></i>Home
+      </a>
+      <a class="nav-link" href="/logout">
+        <i class="bi bi-box-arrow-right me-1"></i>Logout
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <!-- Success/Error Messages -->
+  <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i>
+    <span th:text="${success}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <!-- Welcome Card -->
+  <div class="welcome-section">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h2 class="mb-2">Welcome, <span th:text="${user.firstName}">Teacher</span>!</h2>
+        <p class="mb-0">
+          <i class="bi bi-envelope me-2"></i> <span th:text="${user.gmail}">email@example.com</span>
+        </p>
+        <p class="mb-0">
+          <i class="bi bi-building me-2"></i> Department: <span th:text="${user.department}">IT</span>
+        </p>
+      </div>
+      <div class="col-md-4 text-md-end">
+                    <span class="status-badge" th:classappend="${user.role == 'hod' ? 'status-approved' : 'status-pending'}">
+                        <i class="bi bi-person-badge me-1"></i> <span th:text="${user.role}" class="text-capitalize"></span>
+                    </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="dashboard-card text-center">
+        <h1 class="display-4 text-warning" th:text="${#lists.size(pendingSets)}">0</h1>
+        <p class="text-muted">Pending Papers</p>
+        <a href="#pending" class="btn btn-sm btn-outline-warning" onclick="document.getElementById('pending-tab').click()">
+          View Pending
+        </a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="dashboard-card text-center">
+        <h1 class="display-4 text-success" th:text="${#lists.size(approvedSets)}">0</h1>
+        <p class="text-muted">Approved Papers</p>
+        <a href="#approved" class="btn btn-sm btn-outline-success" onclick="document.getElementById('approved-tab').click()">
+          View Approved
+        </a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="dashboard-card text-center">
+        <h1 class="display-4 text-danger" th:text="${#lists.size(rejectedSets)}">0</h1>
+        <p class="text-muted">Rejected Papers</p>
+        <a href="#rejected" class="btn btn-sm btn-outline-danger" onclick="document.getElementById('rejected-tab').click()">
+          View Rejected
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs Navigation -->
+  <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">
+        <i class="bi bi-hourglass-split me-1"></i> Pending Review
+        <span class="badge bg-warning ms-2" th:text="${#lists.size(pendingSets)}"></span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="approved-tab" data-bs-toggle="tab" data-bs-target="#approved" type="button" role="tab">
+        <i class="bi bi-check-circle me-1"></i> Approved
+        <span class="badge bg-success ms-2" th:text="${#lists.size(approvedSets)}"></span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="rejected-tab" data-bs-toggle="tab" data-bs-target="#rejected" type="button" role="tab">
+        <i class="bi bi-x-circle me-1"></i> Rejected
+        <span class="badge bg-danger ms-2" th:text="${#lists.size(rejectedSets)}"></span>
+      </button>
+    </li>
+  </ul>
+
+  <!-- Tab Content -->
+  <div class="tab-content" id="myTabContent">
+    <!-- Pending Tab -->
+    <div class="tab-pane fade show active" id="pending" role="tabpanel">
+      <div class="dashboard-card">
+        <h4 class="mb-3">
+          <i class="bi bi-hourglass-split me-2 text-warning"></i>Pending Question Papers
+        </h4>
+
+        <!-- Check if pendingSets is empty using #lists.isEmpty() -->
+        <div th:if="${#lists.isEmpty(pendingSets)}" class="alert alert-info">
+          <i class="bi bi-info-circle me-2"></i>
+          No pending question papers. Create a new paper from the "Add Questions" page.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(pendingSets)}" class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+            <tr>
+              <th>Title</th>
+              <th>Created Date</th>
+              <th>Total Marks</th>
+              <th>Questions</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="set : ${pendingSets}">
+              <td th:text="${set.title}"></td>
+              <td th:text="${#temporals.format(set.createdAt, 'dd MMM yyyy')}"></td>
+              <td><span class="badge bg-primary" th:text="${set.totalMarks}"></span></td>
+              <td><span class="badge bg-secondary" th:text="${#lists.size(set.questions)}"></span></td>
+              <td>
+                                        <span class="status-badge status-pending">
+                                            <i class="bi bi-hourglass-split me-1"></i> Pending
+                                        </span>
+              </td>
+              <td>
+                <a th:href="@{/teacher/edit/{id}(id=${set.id})}" class="btn btn-sm btn-primary">
+                  <i class="bi bi-pencil"></i> Edit
+                </a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Approved Tab -->
+    <div class="tab-pane fade" id="approved" role="tabpanel">
+      <div class="dashboard-card">
+        <h4 class="mb-3">
+          <i class="bi bi-check-circle me-2 text-success"></i>Approved Question Papers
+        </h4>
+
+        <!-- Check if approvedSets is empty -->
+        <div th:if="${#lists.isEmpty(approvedSets)}" class="alert alert-info">
+          <i class="bi bi-info-circle me-2"></i>
+          No approved question papers yet.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(approvedSets)}" class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+            <tr>
+              <th>Title</th>
+              <th>Created Date</th>
+              <th>Total Marks</th>
+              <th>Questions</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="set : ${approvedSets}">
+              <td th:text="${set.title}"></td>
+              <td th:text="${#temporals.format(set.createdAt, 'dd MMM yyyy')}"></td>
+              <td><span class="badge bg-primary" th:text="${set.totalMarks}"></span></td>
+              <td><span class="badge bg-secondary" th:text="${#lists.size(set.questions)}"></span></td>
+              <td>
+                                        <span class="status-badge status-approved">
+                                            <i class="bi bi-check-circle"></i> Approved
+                                        </span>
+              </td>
+              <td>
+                <a th:href="@{/hod/download/{id}(id=${set.id})}" class="btn btn-sm btn-success">
+                  <i class="bi bi-download"></i> Download
+                </a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rejected Tab -->
+    <div class="tab-pane fade" id="rejected" role="tabpanel">
+      <div class="dashboard-card">
+        <h4 class="mb-3">
+          <i class="bi bi-x-circle me-2 text-danger"></i>Rejected Question Papers
+        </h4>
+
+        <!-- Check if rejectedSets is empty -->
+        <div th:if="${#lists.isEmpty(rejectedSets)}" class="alert alert-info">
+          <i class="bi bi-info-circle me-2"></i>
+          No rejected question papers.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(rejectedSets)}" class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+            <tr>
+              <th>Title</th>
+              <th>Created Date</th>
+              <th>Total Marks</th>
+              <th>Questions</th>
+              <th>Feedback</th>
+              <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="set : ${rejectedSets}">
+              <td th:text="${set.title}"></td>
+              <td th:text="${#temporals.format(set.createdAt, 'dd MMM yyyy')}"></td>
+              <td><span class="badge bg-primary" th:text="${set.totalMarks}"></span></td>
+              <td><span class="badge bg-secondary" th:text="${#lists.size(set.questions)}"></span></td>
+              <td>
+                <span class="badge bg-danger" th:text="${set.hodFeedback ?: 'No feedback'}"></span>
+              </td>
+              <td>
+                <a th:href="@{/teacher/edit/{id}(id=${set.id})}" class="btn btn-sm btn-warning">
+                  <i class="bi bi-pencil"></i> Edit & Resubmit
+                </a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="dashboard-card">
+        <h5 class="mb-3">Quick Actions</h5>
+        <div class="d-flex gap-2">
+          <a href="/enterQuestions" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Create New Paper
+          </a>
+          <a href="/generateForm" class="btn btn-info">
+            <i class="bi bi-magic me-2"></i>Generate Paper
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Auto-activate tab based on hash
+  document.addEventListener('DOMContentLoaded', function() {
+      const hash = window.location.hash;
+      if (hash) {
+          const tab = document.querySelector(`[data-bs-target="${hash}"]`);
+          if (tab) {
+              tab.click();
+          }
+      }
+  });
+</script>
+</body>
+</html>

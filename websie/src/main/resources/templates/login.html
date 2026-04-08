@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login - QPaperGen</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- SweetAlert2 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .div-class {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .login-card {
+      background-color: #fff;
+      border-radius: 20px;
+      padding: 50px 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .login-card h3 {
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 25px;
+      color: #333;
+    }
+
+    .form-control {
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #ddd;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    .form-control.is-invalid {
+      border-color: #dc3545;
+      background-image: none;
+    }
+
+    .form-control.is-invalid:focus {
+      box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+
+    .btn-primary {
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 600;
+      background-color: #667eea;
+      border: none;
+      transition: all 0.3s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #5a67d8;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .text-muted a {
+      text-decoration: none;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .text-muted a:hover {
+      text-decoration: underline;
+    }
+
+    .alert {
+      border-radius: 12px;
+      margin-bottom: 20px;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .invalid-feedback {
+      display: block;
+      font-size: 0.875rem;
+      margin-top: 5px;
+      color: #dc3545;
+    }
+
+    .input-group-text {
+      border-radius: 12px 0 0 12px;
+      border: 1px solid #ddd;
+      border-right: none;
+    }
+
+    .input-group .form-control {
+      border-radius: 0 12px 12px 0;
+    }
+
+    .input-group .btn-outline-secondary {
+      border-radius: 0 12px 12px 0;
+      border: 1px solid #ddd;
+      border-left: none;
+    }
+
+    .shake {
+      animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="div-class">
+  <div class="login-card">
+    <h3><i class="bi bi-person-circle me-2"></i>Login to QPaperGen</h3>
+
+    <!-- Display error message from flash attribute -->
+    <div th:if="${loginError != null}" class="alert alert-danger alert-dismissible fade show" role="alert" id="errorAlert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <strong>Login Failed!</strong> <span th:text="${loginError}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Display error message from URL parameter -->
+    <div th:if="${param.error != null}" class="alert alert-danger alert-dismissible fade show" role="alert" id="paramErrorAlert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <strong>Login Failed!</strong> Invalid email or password. Please try again.
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Display success message if present -->
+    <div th:if="${success != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      <span th:text="${success}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <form id="loginForm" th:action="@{/loginpage}" th:object="${login_data}" method="post">
+      <div class="mb-3">
+        <label class="form-label">Email address</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light">
+            <i class="bi bi-envelope"></i>
+          </span>
+          <input th:field="*{gmail}" type="email" class="form-control" id="gmail"
+                 placeholder="example@gmail.com" required />
+        </div>
+        <div class="invalid-feedback" id="emailError"></div>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light">
+            <i class="bi bi-lock"></i>
+          </span>
+          <input th:field="*{password}" type="password" class="form-control" id="password"
+                 placeholder="Enter your password" required />
+          <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        <div class="invalid-feedback" id="passwordError"></div>
+      </div>
+
+      <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="rememberMe">
+        <label class="form-check-label" for="rememberMe">Remember me</label>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100" id="loginBtn">
+        <span class="spinner-border spinner-border-sm d-none" id="loadingSpinner" role="status"></span>
+        <span id="btnText">Login</span>
+      </button>
+    </form>
+
+    <p class="text-muted text-center mt-3">
+      Don't have an account? <a href="/newacc">Create New Account</a>
+    </p>
+
+    <p class="text-center mt-2">
+      <a href="/forgot-password" class="text-muted small">Forgot Password?</a>
+    </p>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById('loginForm');
+    const passwordInput = document.getElementById('password');
+    const togglePassword = document.getElementById('togglePassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const btnText = document.getElementById('btnText');
+    const gmailInput = document.getElementById('gmail');
+
+    // Check if there's an error in URL or flash attribute
+    const urlParams = new URLSearchParams(window.location.search);
+    const hasError = urlParams.has('error') || document.getElementById('errorAlert') !== null;
+
+    if (hasError) {
+      // Highlight fields if there was an error
+      gmailInput.classList.add('is-invalid');
+      passwordInput.classList.add('is-invalid');
+
+      // Shake the form
+      document.querySelector('.login-card').classList.add('shake');
+      setTimeout(() => {
+        document.querySelector('.login-card').classList.remove('shake');
+      }, 500);
+    }
+
+    // Toggle password visibility
+    togglePassword.addEventListener('click', function() {
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      const icon = this.querySelector('i');
+      icon.classList.toggle('bi-eye');
+      icon.classList.toggle('bi-eye-slash');
+    });
+
+    // Remove error styles when user starts typing
+    gmailInput.addEventListener('input', function() {
+      this.classList.remove('is-invalid');
+      document.getElementById('emailError').style.display = 'none';
+    });
+
+    passwordInput.addEventListener('input', function() {
+      this.classList.remove('is-invalid');
+      document.getElementById('passwordError').style.display = 'none';
+    });
+
+    // Form validation
+    function validateForm() {
+      const gmail = gmailInput.value.trim();
+      const password = passwordInput.value.trim();
+      let isValid = true;
+
+      // Reset previous errors
+      gmailInput.classList.remove('is-invalid');
+      passwordInput.classList.remove('is-invalid');
+      document.getElementById('emailError').style.display = 'none';
+      document.getElementById('passwordError').style.display = 'none';
+
+      // Validate email
+      if (!gmail) {
+        showError('gmail', 'Email is required');
+        isValid = false;
+      } else if (!isValidEmail(gmail)) {
+        showError('gmail', 'Please enter a valid email address');
+        isValid = false;
+      }
+
+      // Validate password
+      if (!password) {
+        showError('password', 'Password is required');
+        isValid = false;
+      }
+
+      return isValid;
+    }
+
+    function showError(fieldId, message) {
+      const field = document.getElementById(fieldId);
+      field.classList.add('is-invalid');
+      const errorDiv = document.getElementById(fieldId + 'Error');
+      errorDiv.textContent = message;
+      errorDiv.style.display = 'block';
+
+      // Shake the field
+      field.classList.add('shake');
+      setTimeout(() => {
+        field.classList.remove('shake');
+      }, 500);
+    }
+
+    function isValidEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+
+    function showWrongCredentialsError() {
+      // Shake the form
+      document.querySelector('.login-card').classList.add('shake');
+      setTimeout(() => {
+        document.querySelector('.login-card').classList.remove('shake');
+      }, 500);
+
+      // Highlight both fields
+      gmailInput.classList.add('is-invalid');
+      passwordInput.classList.add('is-invalid');
+
+      // Show error message
+      Swal.fire({
+        title: 'Login Failed!',
+        text: 'Invalid email or password. Please try again.',
+        icon: 'error',
+        confirmButtonColor: '#667eea',
+        timer: 3000,
+        timerProgressBar: true,
+        showConfirmButton: true,
+        confirmButtonText: 'Try Again'
+      });
+    }
+
+    // Handle form submission
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      // Validate form
+      if (!validateForm()) {
+        return;
+      }
+
+      // Show loading state
+      loginBtn.disabled = true;
+      loadingSpinner.classList.remove('d-none');
+      btnText.textContent = 'Logging in...';
+
+      // Get form data
+      const formData = new FormData(form);
+
+      // Submit form via fetch
+      fetch(form.action, {
+        method: 'POST',
+        body: new URLSearchParams(formData),
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        }
+      })
+      .then(response => {
+        if (response.redirected) {
+          // Check if it's a redirect to login page (error) or success page
+          const redirectUrl = response.url;
+
+          if (redirectUrl.includes('login?error=true') || redirectUrl.includes('login?error')) {
+            // This is an error redirect
+            loginBtn.disabled = false;
+            loadingSpinner.classList.add('d-none');
+            btnText.textContent = 'Login';
+
+            // Show wrong credentials error
+            showWrongCredentialsError();
+
+            // Clear password field for security
+            passwordInput.value = '';
+          } else {
+            // Successful login
+            Swal.fire({
+              title: 'Welcome Back!',
+              text: 'You have successfully logged in.',
+              icon: 'success',
+              timer: 2000,
+              timerProgressBar: true,
+              showConfirmButton: false
+            }).then(() => {
+              window.location.href = redirectUrl;
+            });
+          }
+        } else {
+          // Login failed - check response text
+          response.text().then(text => {
+            loginBtn.disabled = false;
+            loadingSpinner.classList.add('d-none');
+            btnText.textContent = 'Login';
+
+            // Show wrong credentials error
+            showWrongCredentialsError();
+
+            // Clear password field for security
+            passwordInput.value = '';
+          });
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        loginBtn.disabled = false;
+        loadingSpinner.classList.add('d-none');
+        btnText.textContent = 'Login';
+
+        Swal.fire({
+          title: 'Error',
+          text: 'An error occurred. Please try again later.',
+          icon: 'error',
+          confirmButtonColor: '#667eea'
+        });
+      });
+    });
+
+    // Auto-hide alerts after 5 seconds
+    setTimeout(function() {
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(alert => {
+        if (alert && alert.classList.contains('show')) {
+          const bsAlert = new bootstrap.Alert(alert);
+          bsAlert.close();
+        }
+      });
+    }, 5000);
+  });
+</script>
+
+</body>
+</html>

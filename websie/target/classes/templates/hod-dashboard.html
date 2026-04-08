@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>HOD Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    body {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        font-family: 'Poppins', sans-serif;
+        min-height: 100vh;
+        padding: 20px;
+    }
+    .dashboard-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        margin-bottom: 20px;
+    }
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    .status-pending {
+        background-color: #ffc107;
+        color: #000;
+    }
+    .status-approved {
+        background-color: #28a745;
+        color: #fff;
+    }
+    .status-rejected {
+        background-color: #dc3545;
+        color: #fff;
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="#">
+      <i class="bi bi-person-badge-fill me-2"></i>HOD Dashboard
+    </a>
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" href="/options">
+        <i class="bi bi-house me-1"></i>Home
+      </a>
+      <a class="nav-link" href="/hod/logout">
+        <i class="bi bi-box-arrow-right me-1"></i>Logout
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <h2 class="text-white mb-4">Question Papers Review</h2>
+
+  <!-- Pending Papers -->
+  <div class="dashboard-card">
+    <h4 class="mb-3">
+      <i class="bi bi-hourglass-split text-warning me-2"></i>Pending Review
+    </h4>
+    <div th:if="${#lists.isEmpty(pendingSets)}" class="alert alert-info">
+      No pending papers to review.
+    </div>
+    <div th:unless="${#lists.isEmpty(pendingSets)}" class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+        <tr>
+          <th>Title</th>
+          <th>Teacher</th>
+          <th>Date</th>
+          <th>Marks</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="set : ${pendingSets}">
+          <td th:text="${set.title}"></td>
+          <td th:text="${set.teacherGmail}"></td>
+          <td th:text="${#temporals.format(set.createdAt, 'dd MMM yyyy')}"></td>
+          <td><span class="badge bg-primary" th:text="${set.totalMarks}"></span></td>
+          <td>
+            <a th:href="@{/hod/view/{id}(id=${set.id})}" class="btn btn-sm btn-primary">
+              <i class="bi bi-eye"></i> Review
+            </a>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Approved Papers -->
+  <div class="dashboard-card">
+    <h4 class="mb-3">
+      <i class="bi bi-check-circle text-success me-2"></i>Approved
+    </h4>
+    <div th:if="${#lists.isEmpty(approvedSets)}" class="alert alert-info">
+      No approved papers.
+    </div>
+    <div th:unless="${#lists.isEmpty(approvedSets)}" class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+        <tr>
+          <th>Title</th>
+          <th>Teacher</th>
+          <th>Date</th>
+          <th>Marks</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="set : ${approvedSets}">
+          <td th:text="${set.title}"></td>
+          <td th:text="${set.teacherGmail}"></td>
+          <td th:text="${#temporals.format(set.createdAt, 'dd MMM yyyy')}"></td>
+          <td><span class="badge bg-primary" th:text="${set.totalMarks}"></span></td>
+          <td>
+            <a th:href="@{/hod/download/{id}(id=${set.id})}" class="btn btn-sm btn-success">
+              <i class="bi bi-download"></i> Download
+            </a>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Rejected Papers -->
+  <div class="dashboard-card">
+    <h4 class="mb-3">
+      <i class="bi bi-x-circle text-danger me-2"></i>Rejected
+    </h4>
+    <div th:if="${#lists.isEmpty(rejectedSets)}" class="alert alert-info">
+      No rejected papers.
+    </div>
+    <div th:unless="${#lists.isEmpty(rejectedSets)}" class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+        <tr>
+          <th>Title</th>
+          <th>Teacher</th>
+          <th>Date</th>
+          <th>Marks</th>
+          <th>Feedback</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="set : ${rejectedSets}">
+          <td th:text="${set.title}"></td>
+          <td th:text="${set.teacherGmail}"></td>
+          <td th:text="${#temporals.format(set.createdAt, 'dd MMM yyyy')}"></td>
+          <td><span class="badge bg-primary" th:text="${set.totalMarks}"></span></td>
+          <td><span class="badge bg-danger" th:text="${set.hodFeedback}"></span></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

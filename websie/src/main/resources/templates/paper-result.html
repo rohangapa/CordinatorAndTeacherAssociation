@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Generated Paper</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .result-card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      margin-top: 30px;
+    }
+    .paper-header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+    }
+    .question-item {
+      background: #f8f9fa;
+      padding: 15px;
+      margin: 10px 0;
+      border-left: 4px solid #667eea;
+      border-radius: 10px;
+      transition: transform 0.2s;
+    }
+    .question-item:hover {
+      transform: translateX(5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .mark-badge {
+      background: #667eea;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin-left: 10px;
+    }
+    .btn-custom {
+      padding: 12px 30px;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .btn-custom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .stats-card {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="result-card">
+    <!-- Paper Header -->
+    <div class="paper-header text-center">
+      <h2 class="mb-3">
+        <i class="bi bi-file-text-fill me-2"></i>
+        <span th:text="${paperTitle}">Generated Question Paper</span>
+      </h2>
+      <div class="row">
+        <div class="col-md-4">
+          <h5><i class="bi bi-tag"></i> Total Marks</h5>
+          <h3 th:text="${totalMarks}"></h3>
+        </div>
+        <div class="col-md-4">
+          <h5><i class="bi bi-question-circle"></i> Total Questions</h5>
+          <h3 th:text="${#lists.size(generated)}"></h3>
+        </div>
+        <div class="col-md-4">
+          <h5><i class="bi bi-calendar"></i> Generated On</h5>
+          <h3 th:text="${#dates.format(new java.util.Date(), 'dd/MM/yyyy')}"></h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Questions List -->
+    <h4 class="mb-4">
+      <i class="bi bi-list-check me-2"></i>Questions
+    </h4>
+
+    <!-- Check if generated list is empty -->
+    <div th:if="${#lists.isEmpty(generated)}" class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle me-2"></i>
+      No questions generated. Please go back and try again.
+    </div>
+
+    <div th:unless="${#lists.isEmpty(generated)}">
+      <div class="question-item" th:each="q, i : ${generated}">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <strong>Q[[${i.index + 1}]]:</strong>
+            <span th:text="${q.text}"></span>
+          </div>
+          <span class="mark-badge">
+            <i class="bi bi-star-fill me-1"></i>[[${q.mark}]] marks
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-5">
+      <div class="col-md-4">
+        <a href="/enterQuestions" class="btn btn-secondary btn-custom w-100">
+          <i class="bi bi-arrow-left me-2"></i>Back to Questions
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="/generateForm" class="btn btn-info btn-custom w-100">
+          <i class="bi bi-plus-circle me-2"></i>Generate New
+        </a>
+      </div>
+      <div class="col-md-4">
+        <button class="btn btn-primary btn-custom w-100" onclick="sendToHOD()"
+                th:if="${questionSetId != null}">
+          <i class="bi bi-send me-2"></i>Send to HOD
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function sendToHOD() {
+    // Show loading state
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending...';
+    btn.disabled = true;
+
+    // Collect questions
+    const questions = [];
+    document.querySelectorAll('.question-item').forEach(item => {
+      questions.push(item.innerText.trim());
+    });
+
+    // Get questionSetId from model attribute
+    const questionSetId = [[${questionSetId}]];
+
+    console.log('Sending questions:', questions);
+    console.log('Question Set ID:', questionSetId);
+
+    fetch('/sendToHod', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        questions: questions,
+        questionSetId: questionSetId
+      })
+    })
+    .then(response => {
+      if (response.ok) {
+        // Show success message
+        Swal.fire({
+          title: 'Success!',
+          text: 'Question paper sent to HOD successfully.',
+          icon: 'success',
+          confirmButtonColor: '#667eea',
+          timer: 2000,
+          timerProgressBar: true
+        }).then(() => {
+          window.location.href = '/teacher/dashboard';
+        });
+      } else {
+        throw new Error('Failed to send');
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+
+      // Show error message
+      Swal.fire({
+        title: 'Error!',
+        text: 'Failed to send questions to HOD. Please try again.',
+        icon: 'error',
+        confirmButtonColor: '#667eea'
+      });
+
+      // Reset button
+      btn.innerHTML = originalText;
+      btn.disabled = false;
+    });
+  }
+
+  // Add SweetAlert if not present
+  if (typeof Swal === 'undefined') {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/sweetalert2@11';
+    document.head.appendChild(script);
+  }
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
